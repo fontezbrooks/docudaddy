@@ -3,6 +3,8 @@ node_modules/
 /target/
 /deps/
 debug/
+release/
+flycheck0/
 dist/
 .env
 .DS_Store

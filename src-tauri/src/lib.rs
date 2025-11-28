@@ -15,6 +15,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_devtools::init())
         .setup(|app| {
             // Get app data directory
             let app_data_dir = app
@@ -32,8 +33,8 @@ pub fn run() {
             log::info!("Whisper model path: {:?}", model_path);
 
             // Initialize services
-            let services = Services::new(app_data_dir, model_path)
-                .expect("Failed to initialize services");
+            let services =
+                Services::new(app_data_dir, model_path).expect("Failed to initialize services");
 
             // Manage app state
             app.manage(AppState::new(services));

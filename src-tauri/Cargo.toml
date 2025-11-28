@@ -52,6 +52,7 @@ rdev = "0.5"
 
 # Markdown processing
 comrak = "0.31"
+tauri-plugin-devtools = "2.0.1"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc = "0.2"
