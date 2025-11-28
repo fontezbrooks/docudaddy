@@ -117,7 +117,8 @@ impl TranscriptionService {
 
                 // Process when we have enough audio
                 if audio_buffer.len() >= samples_per_chunk {
-                    let samples_to_process: Vec<f32> = audio_buffer.drain(..samples_per_chunk).collect();
+                    let samples_to_process: Vec<f32> =
+                        audio_buffer.drain(..samples_per_chunk).collect();
 
                     // Create Whisper state and process
                     let mut state = match ctx.create_state() {
@@ -303,7 +304,10 @@ impl TranscriptionService {
                 return;
             }
 
-            log::info!("Audio capture started (resampling from {}Hz to 16000Hz)", device_sample_rate);
+            log::info!(
+                "Audio capture started (resampling from {}Hz to 16000Hz)",
+                device_sample_rate
+            );
 
             // Keep stream alive while transcribing
             while is_transcribing_audio.load(Ordering::SeqCst) {

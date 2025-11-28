@@ -158,7 +158,10 @@ impl RecordingService {
         if let Some(ref mut session) = *session_guard {
             session.end_time = Some(Utc::now());
             session.is_active = false;
-            log::info!("Recording stopped: {} clicks captured", session.clicks.len());
+            log::info!(
+                "Recording stopped: {} clicks captured",
+                session.clicks.len()
+            );
             Ok(session.clone())
         } else {
             Err(RecorderError::RecordingNotActive)
@@ -174,7 +177,12 @@ impl RecordingService {
     }
 
     /// Add a click event with position - this is the primary way to register clicks
-    pub fn add_click_with_position(&self, x: i32, y: i32, button: ClickButton) -> Result<ClickEvent> {
+    pub fn add_click_with_position(
+        &self,
+        x: i32,
+        y: i32,
+        button: ClickButton,
+    ) -> Result<ClickEvent> {
         if !self.is_recording.load(Ordering::SeqCst) {
             return Err(RecorderError::RecordingNotActive);
         }

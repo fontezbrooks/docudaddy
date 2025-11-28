@@ -147,7 +147,9 @@ pub fn screenshot_attach_to_last_click(
 pub fn transcription_start(state: State<'_, AppState>) -> Result<(), String> {
     let services = state.services.lock();
     if let Some(ref transcription) = services.transcription {
-        transcription.start_transcription().map_err(|e| e.to_string())
+        transcription
+            .start_transcription()
+            .map_err(|e| e.to_string())
     } else {
         log::warn!("Transcription not available - no model loaded");
         Ok(()) // Gracefully continue without transcription
@@ -158,7 +160,9 @@ pub fn transcription_start(state: State<'_, AppState>) -> Result<(), String> {
 pub fn transcription_stop(state: State<'_, AppState>) -> Result<(), String> {
     let services = state.services.lock();
     if let Some(ref transcription) = services.transcription {
-        transcription.stop_transcription().map_err(|e| e.to_string())
+        transcription
+            .stop_transcription()
+            .map_err(|e| e.to_string())
     } else {
         Ok(())
     }
@@ -315,7 +319,10 @@ pub fn session_get_stats(state: State<'_, AppState>) -> SessionStats {
     let services = state.services.lock();
 
     let (word_count, is_transcribing) = if let Some(ref transcription) = services.transcription {
-        (transcription.get_word_count(), transcription.is_transcribing())
+        (
+            transcription.get_word_count(),
+            transcription.is_transcribing(),
+        )
     } else {
         (0, false)
     };
@@ -345,7 +352,10 @@ pub struct SessionStats {
 // ============================================================================
 
 #[tauri::command]
-pub fn input_listener_start(app_handle: AppHandle, state: State<'_, AppState>) -> Result<(), String> {
+pub fn input_listener_start(
+    app_handle: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<(), String> {
     let services = state.services.lock();
     services.input_listener.set_app_handle(app_handle);
     services.input_listener.start().map_err(|e| e.to_string())

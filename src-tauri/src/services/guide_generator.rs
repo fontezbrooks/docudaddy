@@ -38,7 +38,10 @@ impl GuideGenerator {
 
         // Metadata section
         let duration = Self::format_duration(session_data.session.duration_ms());
-        let created = session_data.session.start_time.format("%Y-%m-%d %H:%M:%S UTC");
+        let created = session_data
+            .session
+            .start_time
+            .format("%Y-%m-%d %H:%M:%S UTC");
 
         markdown.push_str("## Guide Information\n\n");
         markdown.push_str(&format!("- **Created:** {}\n", created));
@@ -60,10 +63,7 @@ impl GuideGenerator {
             markdown.push_str("## Table of Contents\n\n");
             for step in &steps {
                 let anchor = Self::create_anchor(&step.title);
-                markdown.push_str(&format!(
-                    "{}. [{}](#{})\n",
-                    step.number, step.title, anchor
-                ));
+                markdown.push_str(&format!("{}. [{}](#{})\n", step.number, step.title, anchor));
             }
             markdown.push('\n');
         }

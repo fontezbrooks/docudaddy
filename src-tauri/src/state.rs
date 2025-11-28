@@ -27,16 +27,25 @@ impl Services {
         let transcription = if model_path.exists() {
             match TranscriptionService::new(model_path.clone()) {
                 Ok(service) => {
-                    log::info!("Transcription service initialized with model: {:?}", model_path);
+                    log::info!(
+                        "Transcription service initialized with model: {:?}",
+                        model_path
+                    );
                     Some(service)
                 }
                 Err(e) => {
-                    log::warn!("Failed to initialize transcription (will run without): {}", e);
+                    log::warn!(
+                        "Failed to initialize transcription (will run without): {}",
+                        e
+                    );
                     None
                 }
             }
         } else {
-            log::warn!("Whisper model not found at {:?}, transcription disabled", model_path);
+            log::warn!(
+                "Whisper model not found at {:?}, transcription disabled",
+                model_path
+            );
             None
         };
 

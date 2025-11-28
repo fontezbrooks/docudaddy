@@ -1,12 +1,12 @@
 use crate::services::{RecorderError, Result};
+use chrono::Local;
 use image::{ImageBuffer, Rgba};
+use parking_lot::Mutex;
 use screenshots::Screen;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::Arc;
-use parking_lot::Mutex;
-use chrono::Local;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Region {
@@ -18,7 +18,12 @@ pub struct Region {
 
 impl Region {
     pub fn new(x: u32, y: u32, width: u32, height: u32) -> Self {
-        Self { x, y, width, height }
+        Self {
+            x,
+            y,
+            width,
+            height,
+        }
     }
 }
 
@@ -63,8 +68,7 @@ impl ScreenshotService {
     }
 
     pub fn capture_screenshot(&self) -> Result<PathBuf> {
-        let screens = Screen::all()
-            .map_err(|e| RecorderError::ScreenshotFailed(e.to_string()))?;
+        let screens = Screen::all().map_err(|e| RecorderError::ScreenshotFailed(e.to_string()))?;
 
         let primary_screen = screens
             .into_iter()
@@ -84,12 +88,11 @@ impl ScreenshotService {
         let filepath = capture_dir.join(&filename);
 
         // Convert to image buffer and save
-        let buffer: ImageBuffer<Rgba<u8>, Vec<u8>> = ImageBuffer::from_raw(
-            image.width(),
-            image.height(),
-            image.as_raw().to_vec(),
-        )
-        .ok_or_else(|| RecorderError::ScreenshotFailed("Failed to create image buffer".to_string()))?;
+        let buffer: ImageBuffer<Rgba<u8>, Vec<u8>> =
+            ImageBuffer::from_raw(image.width(), image.height(), image.as_raw().to_vec())
+                .ok_or_else(|| {
+                    RecorderError::ScreenshotFailed("Failed to create image buffer".to_string())
+                })?;
 
         buffer
             .save(&filepath)
@@ -103,8 +106,7 @@ impl ScreenshotService {
     }
 
     pub fn capture_region(&self, region: Region) -> Result<PathBuf> {
-        let screens = Screen::all()
-            .map_err(|e| RecorderError::ScreenshotFailed(e.to_string()))?;
+        let screens = Screen::all().map_err(|e| RecorderError::ScreenshotFailed(e.to_string()))?;
 
         let primary_screen = screens
             .into_iter()
@@ -116,9 +118,7 @@ impl ScreenshotService {
         let screen_width = primary_screen.display_info.width;
         let screen_height = primary_screen.display_info.height;
 
-        if region.x + region.width > screen_width
-            || region.y + region.height > screen_height
-        {
+        if region.x + region.width > screen_width || region.y + region.height > screen_height {
             return Err(RecorderError::RegionOutOfBounds(format!(
                 "Region out of bounds. Screen: {}x{}, Region: x={}, y={}, w={}, h={}",
                 screen_width, screen_height, region.x, region.y, region.width, region.height
@@ -143,12 +143,11 @@ impl ScreenshotService {
         let filepath = capture_dir.join(&filename);
 
         // Convert to image buffer and save
-        let buffer: ImageBuffer<Rgba<u8>, Vec<u8>> = ImageBuffer::from_raw(
-            image.width(),
-            image.height(),
-            image.as_raw().to_vec(),
-        )
-        .ok_or_else(|| RecorderError::ScreenshotFailed("Failed to create image buffer".to_string()))?;
+        let buffer: ImageBuffer<Rgba<u8>, Vec<u8>> =
+            ImageBuffer::from_raw(image.width(), image.height(), image.as_raw().to_vec())
+                .ok_or_else(|| {
+                    RecorderError::ScreenshotFailed("Failed to create image buffer".to_string())
+                })?;
 
         buffer
             .save(&filepath)
