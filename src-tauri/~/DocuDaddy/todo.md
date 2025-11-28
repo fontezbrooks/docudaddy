@@ -9,117 +9,108 @@
 
 ## Table of Contents
 
-1. [Right. I need to create a...](#right-i-need-to-create-a)
-2. [That looks now. We're going to......](#that-looks-now-we-re-going-to)
-3. [We're going to... we need to...](#we-re-going-to--we-need-to)
-4. [Um... needs to be in need...](#um--needs-to-be-in-need)
-5. [I wonder if I can take...](#i-wonder-if-i-can-take)
-6. [Oh, yeah. and another AI. I...](#oh-yeah-and-another-ai-i)
-7. [And another AI. I mean another......](#and-another-ai-i-mean-another)
-8. [[ Silence ] Also, the stop...](#silence--also-the-stop)
-9. [[ Silence ] Also, the stop...](#silence--also-the-stop)
-10. [Also, the stop doesn't stop every...](#also-the-stop-doesn-t-stop-every)
-11. [[BLANK_AUDIO] [ Silence ] [BLANK_AUDIO]](#blank-audio--silence--blank-audio)
+[TOC]
 
 ---
 
 ## Steps
-
-### Step 1: Right. I need to create a...
+> [!NOTE] Title
+> Contents
+### Step 1: Right. I need to create a
 
 > Right. I need to create a chat. of what to do. So this is the way that That looks now.
 
-![Step 1 Screenshot](./screenshots/screenshot_0_20251128_014635_799.png)
+![Step 1 Screenshot](/Users/fontezbrooks/DocuDaddy/screenshots/screenshot_0_20251128_014635_799.png)
 
 **[00:11]**
 
 ---
 
-### Step 2: That looks now. We're going to......
+### Step 2: That looks now. We're going to
 
 > That looks now. We're going to... we need to get rid of this. We need to make this whole one.
 
-![Step 2 Screenshot](./screenshots/screenshot_1_20251128_014642_461.png)
+![Step 2 Screenshot](~/DocuDaddy/screenshots/screenshot_1_20251128_014642_461.png)
 
 **[00:18]**
 
 ---
 
-### Step 3: We're going to... we need to...
+### Step 3: We're going to... we need to
 
 > We're going to... we need to get rid of this. We need to make this whole one. smaller.
 
-![Step 3 Screenshot](./screenshots/screenshot_2_20251128_014646_821.png)
+![Step 3 Screenshot](~/DocuDaddy/screenshots/screenshot_2_20251128_014646_821.png)
 
 **[00:22]**
 
 ---
 
-### Step 4: Um... needs to be in need...
+### Step 4: Um... needs to be in need
 
 > Um... needs to be in need to exist in the I wonder if I can take a picture of this.
 
-![Step 4 Screenshot](./screenshots/screenshot_3_20251128_014655_896.png)
+![Step 4 Screenshot](~/DocuDaddy/screenshots/screenshot_3_20251128_014655_896.png)
 
 **[00:31]**
 
 ---
 
-### Step 5: I wonder if I can take...
+### Step 5: I wonder if I can take
 
 > I wonder if I can take a picture of this. to a bar somehow. We need a new app icon. We need...
 
-![Step 5 Screenshot](./screenshots/screenshot_4_20251128_014702_962.png)
+![Step 5 Screenshot](~/DocuDaddy/screenshots/screenshot_4_20251128_014702_962.png)
 
 **[00:38]**
 
 ---
 
-### Step 6: Oh, yeah. and another AI. I...
+### Step 6: Oh, yeah. and another AI. I
 
 > Oh, yeah. and another AI. I mean another... uh...
 
-![Step 6 Screenshot](./screenshots/screenshot_5_20251128_014712_336.png)
+![Step 6 Screenshot](~/DocuDaddy/screenshots/screenshot_5_20251128_014712_336.png)
 
 **[00:47]**
 
 ---
 
-### Step 7: And another AI. I mean another......
+### Step 7: And another AI. I mean another
 
 > and another AI. I mean another... uh... like a reasoning model. [ Silence ]
 
-![Step 7 Screenshot](./screenshots/screenshot_6_20251128_014717_981.png)
+![Step 7 Screenshot](~/DocuDaddy/screenshots/screenshot_6_20251128_014717_981.png)
 
 **[00:53]**
 
 ---
 
-### Step 8: [ Silence ] Also, the stop...
+### Step 8: [ Silence ] Also, the stop
 
 > [ Silence ] Also, the stop doesn't stop every single time. [BLANK_AUDIO]
 
-![Step 8 Screenshot](./screenshots/screenshot_7_20251128_014724_210.png)
+![Step 8 Screenshot](~/DocuDaddy/screenshots/screenshot_7_20251128_014724_210.png)
 
 **[00:59]**
 
 ---
 
-### Step 9: [ Silence ] Also, the stop...
+### Step 9: [ Silence ] Also, the stop
 
 > [ Silence ] Also, the stop doesn't stop every single time. [BLANK_AUDIO] [ Silence ]
 
-![Step 9 Screenshot](./screenshots/screenshot_8_20251128_014726_232.png)
+![Step 9 Screenshot](~/DocuDaddy/screenshots/screenshot_8_20251128_014726_232.png)
 
 **[01:01]**
 
 ---
 
-### Step 10: Also, the stop doesn't stop every...
+### Step 10: Also, the stop doesn't stop every
 
 > Also, the stop doesn't stop every single time. [BLANK_AUDIO] [ Silence ] [BLANK_AUDIO]
 
-![Step 10 Screenshot](./screenshots/screenshot_9_20251128_014729_323.png)
+![Step 10 Screenshot](~/DocuDaddy/screenshots/screenshot_9_20251128_014729_323.png)
 
 **[01:04]**
 
@@ -129,7 +120,7 @@
 
 > [BLANK_AUDIO] [ Silence ] [BLANK_AUDIO]
 
-![Step 11 Screenshot](./screenshots/screenshot_10_20251128_014731_175.png)
+![Step 11 Screenshot](~/DocuDaddy/screenshots/screenshot_10_20251128_014731_175.png)
 
 **[01:06]**
 
