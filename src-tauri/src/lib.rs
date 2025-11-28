@@ -14,8 +14,6 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_fs::init())
-        .plugin(tauri_plugin_devtools::init())
         .setup(|app| {
             // Get app data directory
             let app_data_dir = app
