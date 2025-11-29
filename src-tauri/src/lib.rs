@@ -77,8 +77,13 @@ pub fn run() {
             commands::input_listener_start,
             commands::input_listener_stop,
             commands::input_listener_is_running,
+            commands::input_listener_pause,
+            commands::input_listener_resume,
             commands::check_accessibility_permission,
             commands::prompt_accessibility_permission,
+            // Utility commands
+            commands::get_screenshots_dir,
+            commands::open_screenshots_directory,
             // Permission commands
             commands::check_microphone_permission,
             commands::prompt_microphone_permission,

@@ -367,6 +367,68 @@ pub fn prompt_accessibility_permission() {
     InputListener::prompt_accessibility_permission();
 }
 
+// Pause input listener (for when hovering over UI)
+#[tauri::command]
+pub fn input_listener_pause(state: State<'_, AppState>) -> Result<(), String> {
+    // For now, just stop the listener. In a full implementation,
+    // the input_listener would need a pause/resume mechanism
+    let services = state.services.lock();
+    services.input_listener.stop();
+    Ok(())
+}
+
+// Resume input listener (after hovering over UI)
+#[tauri::command]
+pub fn input_listener_resume(app_handle: AppHandle, state: State<'_, AppState>) -> Result<(), String> {
+    let services = state.services.lock();
+    services.input_listener.set_app_handle(app_handle);
+    services.input_listener.start().map_err(|e| e.to_string())
+}
+
+// Get screenshots directory path
+#[tauri::command]
+pub fn get_screenshots_dir(state: State<'_, AppState>) -> Result<String, String> {
+    let services = state.services.lock();
+    let path = services.screenshot.get_capture_dir();
+    Ok(path.to_string_lossy().to_string())
+}
+
+// Open screenshots directory in file browser
+#[tauri::command]
+pub fn open_screenshots_directory(state: State<'_, AppState>) -> Result<(), String> {
+    let services = state.services.lock();
+    let path = services.screenshot.get_capture_dir();
+
+    #[cfg(target_os = "macos")]
+    {
+        use std::process::Command;
+        Command::new("open")
+            .arg(path)
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+
+    #[cfg(target_os = "windows")]
+    {
+        use std::process::Command;
+        Command::new("explorer")
+            .arg(path)
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        use std::process::Command;
+        Command::new("xdg-open")
+            .arg(path)
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+
+    Ok(())
+}
+
 // ============================================================================
 // Microphone Permission Commands (for transcription)
 // ============================================================================
