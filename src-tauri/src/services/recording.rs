@@ -1,8 +1,8 @@
-use crate::services::{RecorderError, Result};
-use chrono::{DateTime, Utc};
+use crate::services::{ RecorderError, Result };
+use chrono::{ DateTime, Utc };
 use parking_lot::Mutex;
-use serde::{Deserialize, Serialize};
-use std::sync::atomic::{AtomicBool, Ordering};
+use serde::{ Deserialize, Serialize };
+use std::sync::atomic::{ AtomicBool, Ordering };
 use std::sync::Arc;
 use uuid::Uuid;
 
@@ -127,8 +127,12 @@ impl RecordingService {
                             session.clicks.push(click);
                         }
                     }
-                    Err(crossbeam_channel::RecvTimeoutError::Timeout) => continue,
-                    Err(crossbeam_channel::RecvTimeoutError::Disconnected) => break,
+                    Err(crossbeam_channel::RecvTimeoutError::Timeout) => {
+                        continue;
+                    }
+                    Err(crossbeam_channel::RecvTimeoutError::Disconnected) => {
+                        break;
+                    }
                 }
             }
         });
@@ -181,7 +185,7 @@ impl RecordingService {
         &self,
         x: i32,
         y: i32,
-        button: ClickButton,
+        button: ClickButton
     ) -> Result<ClickEvent> {
         if !self.is_recording.load(Ordering::SeqCst) {
             return Err(RecorderError::RecordingNotActive);

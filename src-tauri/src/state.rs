@@ -1,4 +1,4 @@
-use crate::services::{InputListener, RecordingService, ScreenshotService, TranscriptionService};
+use crate::services::{ InputListener, RecordingService, ScreenshotService, TranscriptionService };
 use parking_lot::Mutex;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -13,12 +13,14 @@ pub struct Services {
 impl Services {
     pub fn new(app_data_dir: PathBuf, model_path: PathBuf) -> Result<Self, String> {
         // Use ~/DocuDaddy/screenshots for user-friendly access
-        let screenshot_dir = dirs_next::home_dir()
+        let screenshot_dir = dirs_next
+            ::home_dir()
             .unwrap_or_else(|| app_data_dir.clone())
             .join("DocuDaddy")
             .join("screenshots");
 
-        std::fs::create_dir_all(&screenshot_dir)
+        std::fs
+            ::create_dir_all(&screenshot_dir)
             .map_err(|e| format!("Failed to create screenshot directory: {}", e))?;
 
         log::info!("Screenshots will be saved to: {:?}", screenshot_dir);

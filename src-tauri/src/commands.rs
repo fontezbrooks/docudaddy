@@ -1,10 +1,16 @@
 use crate::services::{
-    ClickButton, ClickEvent, GuideGenerator, InputListener, RecordingSession, Region, SessionData,
+    ClickButton,
+    ClickEvent,
+    GuideGenerator,
+    InputListener,
+    RecordingSession,
+    Region,
+    SessionData,
     TranscriptSegment,
 };
 use crate::state::AppState;
 use std::path::PathBuf;
-use tauri::{AppHandle, State};
+use tauri::{ AppHandle, State };
 
 // ============================================================================
 // Recording Commands
@@ -14,13 +20,10 @@ use tauri::{AppHandle, State};
 pub fn recording_start(
     title: String,
     description: Option<String>,
-    state: State<'_, AppState>,
+    state: State<'_, AppState>
 ) -> Result<RecordingSession, String> {
     let services = state.services.lock();
-    services
-        .recording
-        .start(title, description)
-        .map_err(|e| e.to_string())
+    services.recording.start(title, description).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -58,7 +61,7 @@ pub fn recording_add_click(
     x: i32,
     y: i32,
     button: String,
-    state: State<'_, AppState>,
+    state: State<'_, AppState>
 ) -> Result<ClickEvent, String> {
     let btn = match button.as_str() {
         "right" => ClickButton::Right,
@@ -66,10 +69,7 @@ pub fn recording_add_click(
         _ => ClickButton::Left,
     };
     let services = state.services.lock();
-    services
-        .recording
-        .add_click_with_position(x, y, btn)
-        .map_err(|e| e.to_string())
+    services.recording.add_click_with_position(x, y, btn).map_err(|e| e.to_string())
 }
 
 // ============================================================================
@@ -79,8 +79,7 @@ pub fn recording_add_click(
 #[tauri::command]
 pub fn screenshot_capture(state: State<'_, AppState>) -> Result<String, String> {
     let services = state.services.lock();
-    services
-        .screenshot
+    services.screenshot
         .capture_screenshot()
         .map(|p| p.to_string_lossy().to_string())
         .map_err(|e| e.to_string())
@@ -92,12 +91,11 @@ pub fn screenshot_capture_region(
     y: u32,
     width: u32,
     height: u32,
-    state: State<'_, AppState>,
+    state: State<'_, AppState>
 ) -> Result<String, String> {
     let region = Region::new(x, y, width, height);
     let services = state.services.lock();
-    services
-        .screenshot
+    services.screenshot
         .capture_region(region)
         .map(|p| p.to_string_lossy().to_string())
         .map_err(|e| e.to_string())
@@ -130,13 +128,10 @@ pub fn screenshot_set_dir(dir: String, state: State<'_, AppState>) {
 #[tauri::command]
 pub fn screenshot_attach_to_last_click(
     screenshot_path: String,
-    state: State<'_, AppState>,
+    state: State<'_, AppState>
 ) -> Result<(), String> {
     let services = state.services.lock();
-    services
-        .recording
-        .attach_screenshot_to_last_click(screenshot_path)
-        .map_err(|e| e.to_string())
+    services.recording.attach_screenshot_to_last_click(screenshot_path).map_err(|e| e.to_string())
 }
 
 // ============================================================================
@@ -147,9 +142,7 @@ pub fn screenshot_attach_to_last_click(
 pub fn transcription_start(state: State<'_, AppState>) -> Result<(), String> {
     let services = state.services.lock();
     if let Some(ref transcription) = services.transcription {
-        transcription
-            .start_transcription()
-            .map_err(|e| e.to_string())
+        transcription.start_transcription().map_err(|e| e.to_string())
     } else {
         log::warn!("Transcription not available - no model loaded");
         Ok(()) // Gracefully continue without transcription
@@ -160,9 +153,7 @@ pub fn transcription_start(state: State<'_, AppState>) -> Result<(), String> {
 pub fn transcription_stop(state: State<'_, AppState>) -> Result<(), String> {
     let services = state.services.lock();
     if let Some(ref transcription) = services.transcription {
-        transcription
-            .stop_transcription()
-            .map_err(|e| e.to_string())
+        transcription.stop_transcription().map_err(|e| e.to_string())
     } else {
         Ok(())
     }
@@ -216,8 +207,7 @@ pub fn transcription_is_active(state: State<'_, AppState>) -> bool {
 pub fn guide_generate(state: State<'_, AppState>) -> Result<String, String> {
     let services = state.services.lock();
 
-    let session = services
-        .recording
+    let session = services.recording
         .get_session()
         .ok_or_else(|| "No recording session available".to_string())?;
 
@@ -264,7 +254,7 @@ pub fn session_start_all(
     title: String,
     description: Option<String>,
     screenshot_dir: Option<String>,
-    state: State<'_, AppState>,
+    state: State<'_, AppState>
 ) -> Result<RecordingSession, String> {
     let services = state.services.lock();
 
@@ -283,10 +273,7 @@ pub fn session_start_all(
         }
     }
 
-    services
-        .recording
-        .start(title, description)
-        .map_err(|e| e.to_string())
+    services.recording.start(title, description).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -319,10 +306,7 @@ pub fn session_get_stats(state: State<'_, AppState>) -> SessionStats {
     let services = state.services.lock();
 
     let (word_count, is_transcribing) = if let Some(ref transcription) = services.transcription {
-        (
-            transcription.get_word_count(),
-            transcription.is_transcribing(),
-        )
+        (transcription.get_word_count(), transcription.is_transcribing())
     } else {
         (0, false)
     };
@@ -354,7 +338,7 @@ pub struct SessionStats {
 #[tauri::command]
 pub fn input_listener_start(
     app_handle: AppHandle,
-    state: State<'_, AppState>,
+    state: State<'_, AppState>
 ) -> Result<(), String> {
     let services = state.services.lock();
     services.input_listener.set_app_handle(app_handle);

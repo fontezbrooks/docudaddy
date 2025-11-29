@@ -2,7 +2,7 @@ mod commands;
 mod services;
 mod state;
 
-use state::{AppState, Services};
+use state::{ AppState, Services };
 use std::path::PathBuf;
 use tauri::Manager;
 
@@ -11,15 +11,13 @@ pub fn run() {
     // Initialize logging
     env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
 
-    tauri::Builder::default()
+    tauri::Builder
+        ::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             // Get app data directory
-            let app_data_dir = app
-                .path()
-                .app_data_dir()
-                .expect("Failed to get app data dir");
+            let app_data_dir = app.path().app_data_dir().expect("Failed to get app data dir");
 
             // Create necessary directories
             std::fs::create_dir_all(&app_data_dir).expect("Failed to create app data dir");
@@ -31,8 +29,9 @@ pub fn run() {
             log::info!("Whisper model path: {:?}", model_path);
 
             // Initialize services
-            let services =
-                Services::new(app_data_dir, model_path).expect("Failed to initialize services");
+            let services = Services::new(app_data_dir, model_path).expect(
+                "Failed to initialize services"
+            );
 
             // Manage app state
             app.manage(AppState::new(services));
@@ -40,7 +39,8 @@ pub fn run() {
             log::info!("DocuDaddy initialized successfully");
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![
+        .invoke_handler(
+            tauri::generate_handler![
             // Recording commands
             commands::recording_start,
             commands::recording_stop,
@@ -83,14 +83,16 @@ pub fn run() {
             commands::check_microphone_permission,
             commands::prompt_microphone_permission,
             commands::prompt_screen_recording_permission,
-        ])
+        ]
+        )
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
 
 fn find_whisper_model(app_data_dir: &PathBuf) -> PathBuf {
     // Check locations in order of preference
-    let possible_paths = vec![
+    let possible_paths =
+        vec![
         // 1. src-tauri/models (development)
         PathBuf::from("models/ggml-base.en.bin"),
         // 2. App data directory

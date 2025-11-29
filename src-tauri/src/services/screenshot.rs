@@ -1,11 +1,11 @@
-use crate::services::{RecorderError, Result};
+use crate::services::{ RecorderError, Result };
 use chrono::Local;
-use image::{ImageBuffer, Rgba};
+use image::{ ImageBuffer, Rgba };
 use parking_lot::Mutex;
 use screenshots::Screen;
-use serde::{Deserialize, Serialize};
+use serde::{ Deserialize, Serialize };
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::atomic::{ AtomicBool, AtomicU32, Ordering };
 use std::sync::Arc;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -73,7 +73,11 @@ impl ScreenshotService {
         let primary_screen = screens
             .into_iter()
             .find(|s| s.display_info.is_primary)
-            .or_else(|| Screen::all().ok().and_then(|s| s.into_iter().next()))
+            .or_else(||
+                Screen::all()
+                    .ok()
+                    .and_then(|s| s.into_iter().next())
+            )
             .ok_or_else(|| RecorderError::ScreenshotFailed("No display found".to_string()))?;
 
         let image = primary_screen
@@ -88,15 +92,15 @@ impl ScreenshotService {
         let filepath = capture_dir.join(&filename);
 
         // Convert to image buffer and save
-        let buffer: ImageBuffer<Rgba<u8>, Vec<u8>> =
-            ImageBuffer::from_raw(image.width(), image.height(), image.as_raw().to_vec())
-                .ok_or_else(|| {
-                    RecorderError::ScreenshotFailed("Failed to create image buffer".to_string())
-                })?;
+        let buffer: ImageBuffer<Rgba<u8>, Vec<u8>> = ImageBuffer::from_raw(
+            image.width(),
+            image.height(),
+            image.as_raw().to_vec()
+        ).ok_or_else(|| {
+            RecorderError::ScreenshotFailed("Failed to create image buffer".to_string())
+        })?;
 
-        buffer
-            .save(&filepath)
-            .map_err(|e| RecorderError::ScreenshotFailed(e.to_string()))?;
+        buffer.save(&filepath).map_err(|e| RecorderError::ScreenshotFailed(e.to_string()))?;
 
         // Track screenshot
         self.screenshots.lock().push(filepath.clone());
@@ -111,7 +115,11 @@ impl ScreenshotService {
         let primary_screen = screens
             .into_iter()
             .find(|s| s.display_info.is_primary)
-            .or_else(|| Screen::all().ok().and_then(|s| s.into_iter().next()))
+            .or_else(||
+                Screen::all()
+                    .ok()
+                    .and_then(|s| s.into_iter().next())
+            )
             .ok_or_else(|| RecorderError::ScreenshotFailed("No display found".to_string()))?;
 
         // Validate region bounds
@@ -119,20 +127,19 @@ impl ScreenshotService {
         let screen_height = primary_screen.display_info.height;
 
         if region.x + region.width > screen_width || region.y + region.height > screen_height {
-            return Err(RecorderError::RegionOutOfBounds(format!(
+            return Err(
+                RecorderError::RegionOutOfBounds(
+                    format!(
                 "Region out of bounds. Screen: {}x{}, Region: x={}, y={}, w={}, h={}",
                 screen_width, screen_height, region.x, region.y, region.width, region.height
-            )));
+            )
+                )
+            );
         }
 
         // Capture region directly if supported
         let image = primary_screen
-            .capture_area(
-                region.x as i32,
-                region.y as i32,
-                region.width,
-                region.height,
-            )
+            .capture_area(region.x as i32, region.y as i32, region.width, region.height)
             .map_err(|e| RecorderError::ScreenshotFailed(e.to_string()))?;
 
         let count = self.screenshot_count.fetch_add(1, Ordering::SeqCst);
@@ -143,15 +150,15 @@ impl ScreenshotService {
         let filepath = capture_dir.join(&filename);
 
         // Convert to image buffer and save
-        let buffer: ImageBuffer<Rgba<u8>, Vec<u8>> =
-            ImageBuffer::from_raw(image.width(), image.height(), image.as_raw().to_vec())
-                .ok_or_else(|| {
-                    RecorderError::ScreenshotFailed("Failed to create image buffer".to_string())
-                })?;
+        let buffer: ImageBuffer<Rgba<u8>, Vec<u8>> = ImageBuffer::from_raw(
+            image.width(),
+            image.height(),
+            image.as_raw().to_vec()
+        ).ok_or_else(|| {
+            RecorderError::ScreenshotFailed("Failed to create image buffer".to_string())
+        })?;
 
-        buffer
-            .save(&filepath)
-            .map_err(|e| RecorderError::ScreenshotFailed(e.to_string()))?;
+        buffer.save(&filepath).map_err(|e| RecorderError::ScreenshotFailed(e.to_string()))?;
 
         // Track screenshot
         self.screenshots.lock().push(filepath.clone());
@@ -174,10 +181,11 @@ impl ScreenshotService {
                 if let Ok(metadata) = entry.metadata() {
                     if let Ok(modified) = metadata.modified() {
                         if let Ok(duration) = now.duration_since(modified) {
-                            if duration.as_millis() as u64 > max_age_ms {
-                                if std::fs::remove_file(entry.path()).is_ok() {
-                                    removed += 1;
-                                }
+                            if
+                                (duration.as_millis() as u64) > max_age_ms &&
+                                std::fs::remove_file(entry.path()).is_ok()
+                            {
+                                removed += 1;
                             }
                         }
                     }

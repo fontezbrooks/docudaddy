@@ -1,16 +1,20 @@
-use crate::services::{ClickButton, Result};
+use crate::services::Result;
 use parking_lot::Mutex;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{ AtomicBool, Ordering };
 use std::sync::Arc;
-use std::thread::{self, JoinHandle};
+use std::thread::{ self, JoinHandle };
 use std::time::Duration;
-use tauri::{AppHandle, Emitter};
+use tauri::{ AppHandle, Emitter };
 
 #[cfg(target_os = "macos")]
-use core_foundation::runloop::{kCFRunLoopCommonModes, kCFRunLoopDefaultMode, CFRunLoop};
+use core_foundation::runloop::{ kCFRunLoopCommonModes, kCFRunLoopDefaultMode, CFRunLoop };
 #[cfg(target_os = "macos")]
 use core_graphics::event::{
-    CGEventTap, CGEventTapLocation, CGEventTapOptions, CGEventTapPlacement, CGEventType,
+    CGEventTap,
+    CGEventTapLocation,
+    CGEventTapOptions,
+    CGEventTapPlacement,
+    CGEventType,
 };
 
 /// Payload sent when a global click is detected
@@ -95,7 +99,8 @@ impl InputListener {
 
         let handle = thread::spawn(move || {
             // Create event tap for mouse events
-            let event_types = vec![
+            let event_types =
+                vec![
                 CGEventType::LeftMouseDown,
                 CGEventType::RightMouseDown,
                 CGEventType::OtherMouseDown,
@@ -119,7 +124,9 @@ impl InputListener {
                         CGEventType::LeftMouseDown => "left",
                         CGEventType::RightMouseDown => "right",
                         CGEventType::OtherMouseDown => "middle",
-                        _ => return None,
+                        _ => {
+                            return None;
+                        }
                     };
 
                     // Emit event to frontend via Tauri
@@ -135,7 +142,7 @@ impl InputListener {
                     }
 
                     None // Return None to pass the event through
-                },
+                }
             );
 
             let tap = match tap_result {
@@ -166,7 +173,7 @@ impl InputListener {
                         CFRunLoop::run_in_mode(
                             kCFRunLoopDefaultMode,
                             Duration::from_millis(100),
-                            false,
+                            false
                         );
                     }
                 } else {
@@ -194,7 +201,7 @@ impl InputListener {
         let app_handle = self.app_handle.clone();
 
         let handle = thread::spawn(move || {
-            use rdev::{listen, Event, EventType};
+            use rdev::{ listen, Event, EventType };
 
             // Track last mouse position
             let last_pos = Arc::new(Mutex::new((0i32, 0i32)));
@@ -216,7 +223,9 @@ impl InputListener {
                             rdev::Button::Left => "left",
                             rdev::Button::Right => "right",
                             rdev::Button::Middle => "middle",
-                            _ => return,
+                            _ => {
+                                return;
+                            }
                         };
 
                         let (x, y) = *last_pos_for_callback.lock();

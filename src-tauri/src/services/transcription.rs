@@ -1,13 +1,13 @@
-use crate::services::{RecorderError, Result};
-use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
-use crossbeam_channel::{bounded, Receiver, Sender};
+use crate::services::{ RecorderError, Result };
+use cpal::traits::{ DeviceTrait, HostTrait, StreamTrait };
+use crossbeam_channel::{ bounded, Receiver, Sender };
 use parking_lot::Mutex;
-use serde::{Deserialize, Serialize};
+use serde::{ Deserialize, Serialize };
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{ AtomicBool, Ordering };
 use std::sync::Arc;
-use std::thread::{self, JoinHandle};
-use whisper_rs::{FullParams, SamplingStrategy, WhisperContext, WhisperContextParameters};
+use std::thread::{ self, JoinHandle };
+use whisper_rs::{ FullParams, SamplingStrategy, WhisperContext, WhisperContextParameters };
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TranscriptSegment {
@@ -42,9 +42,9 @@ pub struct TranscriptionService {
 impl TranscriptionService {
     pub fn new(model_path: PathBuf) -> Result<Self> {
         if !model_path.exists() {
-            return Err(RecorderError::WhisperModelNotFound(
-                model_path.to_string_lossy().to_string(),
-            ));
+            return Err(
+                RecorderError::WhisperModelNotFound(model_path.to_string_lossy().to_string())
+            );
         }
 
         Ok(Self {
@@ -85,10 +85,12 @@ impl TranscriptionService {
 
         let transcription_handle = thread::spawn(move || {
             // Initialize Whisper context
-            let ctx = match WhisperContext::new_with_params(
-                model_path.to_str().unwrap_or(""),
-                WhisperContextParameters::default(),
-            ) {
+            let ctx = match
+                WhisperContext::new_with_params(
+                    model_path.to_str().unwrap_or(""),
+                    WhisperContextParameters::default()
+                )
+            {
                 Ok(ctx) => ctx,
                 Err(e) => {
                     log::error!("Failed to initialize Whisper: {:?}", e);
@@ -117,8 +119,9 @@ impl TranscriptionService {
 
                 // Process when we have enough audio
                 if audio_buffer.len() >= samples_per_chunk {
-                    let samples_to_process: Vec<f32> =
-                        audio_buffer.drain(..samples_per_chunk).collect();
+                    let samples_to_process: Vec<f32> = audio_buffer
+                        .drain(..samples_per_chunk)
+                        .collect();
 
                     // Create Whisper state and process
                     let mut state = match ctx.create_state() {
@@ -172,7 +175,9 @@ impl TranscriptionService {
                 // Minimum ~0.1 seconds
                 let mut state = match ctx.create_state() {
                     Ok(s) => s,
-                    Err(_) => return,
+                    Err(_) => {
+                        return;
+                    }
                 };
 
                 let mut params = FullParams::new(SamplingStrategy::Greedy { best_of: 1 });
@@ -243,55 +248,59 @@ impl TranscriptionService {
             };
 
             // Calculate resampling ratio (Whisper needs 16kHz mono)
-            let resample_ratio = 16000.0 / device_sample_rate as f64;
+            let resample_ratio = 16000.0 / (device_sample_rate as f64);
             let channels = device_channels as usize;
 
             let sender = audio_sender.clone();
-            let stream = match device.build_input_stream(
-                &config,
-                move |data: &[f32], _: &cpal::InputCallbackInfo| {
-                    // Convert to mono if stereo and resample to 16kHz
-                    let mono_samples: Vec<f32> = if channels > 1 {
-                        // Average channels to get mono
-                        data.chunks(channels)
-                            .map(|frame| frame.iter().sum::<f32>() / channels as f32)
-                            .collect()
-                    } else {
-                        data.to_vec()
-                    };
+            let stream = match
+                device.build_input_stream(
+                    &config,
+                    move |data: &[f32], _: &cpal::InputCallbackInfo| {
+                        // Convert to mono if stereo and resample to 16kHz
+                        let mono_samples: Vec<f32> = if channels > 1 {
+                            // Average channels to get mono
+                            data.chunks(channels)
+                                .map(|frame| frame.iter().sum::<f32>() / (channels as f32))
+                                .collect()
+                        } else {
+                            data.to_vec()
+                        };
 
-                    // Simple linear resampling to 16kHz
-                    let resampled: Vec<f32> = if (resample_ratio - 1.0).abs() > 0.01 {
-                        let output_len = (mono_samples.len() as f64 * resample_ratio) as usize;
-                        let mut resampled = Vec::with_capacity(output_len);
-                        for i in 0..output_len {
-                            let src_idx = i as f64 / resample_ratio;
-                            let idx = src_idx as usize;
-                            let frac = src_idx - idx as f64;
+                        // Simple linear resampling to 16kHz
+                        let resampled: Vec<f32> = if (resample_ratio - 1.0).abs() > 0.01 {
+                            let output_len = ((mono_samples.len() as f64) *
+                                resample_ratio) as usize;
+                            let mut resampled = Vec::with_capacity(output_len);
+                            for i in 0..output_len {
+                                let src_idx = (i as f64) / resample_ratio;
+                                let idx = src_idx as usize;
+                                let frac = src_idx - (idx as f64);
 
-                            if idx + 1 < mono_samples.len() {
-                                // Linear interpolation
-                                let sample = mono_samples[idx] * (1.0 - frac as f32)
-                                    + mono_samples[idx + 1] * frac as f32;
-                                resampled.push(sample);
-                            } else if idx < mono_samples.len() {
-                                resampled.push(mono_samples[idx]);
+                                if idx + 1 < mono_samples.len() {
+                                    // Linear interpolation
+                                    let sample =
+                                        mono_samples[idx] * (1.0 - (frac as f32)) +
+                                        mono_samples[idx + 1] * (frac as f32);
+                                    resampled.push(sample);
+                                } else if idx < mono_samples.len() {
+                                    resampled.push(mono_samples[idx]);
+                                }
                             }
-                        }
-                        resampled
-                    } else {
-                        mono_samples
-                    };
+                            resampled
+                        } else {
+                            mono_samples
+                        };
 
-                    if let Some(tx) = sender.lock().as_ref() {
-                        let _ = tx.send(resampled);
-                    }
-                },
-                move |err| {
-                    log::error!("Audio stream error: {:?}", err);
-                },
-                None,
-            ) {
+                        if let Some(tx) = sender.lock().as_ref() {
+                            let _ = tx.send(resampled);
+                        }
+                    },
+                    move |err| {
+                        log::error!("Audio stream error: {:?}", err);
+                    },
+                    None
+                )
+            {
                 Ok(s) => s,
                 Err(e) => {
                     log::error!("Failed to build audio stream: {:?}", e);
