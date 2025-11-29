@@ -42,6 +42,7 @@ export function useRecording() {
   const statsIntervalRef = useRef<number | null>(null);
   const globalClickUnlistenRef = useRef<UnlistenFn | null>(null);
   const isProcessingClickRef = useRef<boolean>(false);
+  const isHoveringWidgetRef = useRef<boolean>(false);
 
   // Check accessibility permission on mount
   useEffect(() => {
@@ -60,6 +61,12 @@ export function useRecording() {
 
   // Handle global click events - capture screenshot automatically
   const handleGlobalClick = useCallback(async (payload: GlobalClickPayload) => {
+    // Skip if hovering over widget to prevent accidental captures
+    if (isHoveringWidgetRef.current) {
+      console.log("Skipping click - hovering over widget");
+      return;
+    }
+
     // Prevent processing multiple clicks simultaneously
     if (isProcessingClickRef.current) {
       console.log("Already processing a click, skipping...");
@@ -349,6 +356,11 @@ export function useRecording() {
     }
   }, []);
 
+  const setIsHoveringWidget = useCallback((hovering: boolean) => {
+    isHoveringWidgetRef.current = hovering;
+    console.log(`Widget hover state: ${hovering}`);
+  }, []);
+
   return {
     ...state,
     startRecording,
@@ -362,5 +374,6 @@ export function useRecording() {
     clearGuide,
     requestAccessibilityPermission,
     checkPermission,
+    setIsHoveringWidget,
   };
 }

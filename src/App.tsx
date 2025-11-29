@@ -17,23 +17,13 @@ function App() {
     stopRecording,
     generateGuide,
     exportGuide,
+    setIsHoveringWidget,
   } = useRecording();
 
-  // Enable/disable hover detection for screenshot capture
+  // Update hover state in useRecording hook for click filtering
   useEffect(() => {
-    // Notify backend about hover state to disable screenshot capture
-    if (isHovering && isRecording) {
-      // When hovering over UI during recording, disable click capture
-      invoke("input_listener_pause").catch((err) =>
-        console.warn("Failed to pause input listener:", err)
-      );
-    } else if (!isHovering && isRecording) {
-      // When not hovering, re-enable click capture
-      invoke("input_listener_resume").catch((err) =>
-        console.warn("Failed to resume input listener:", err)
-      );
-    }
-  }, [isHovering, isRecording]);
+    setIsHoveringWidget(isHovering);
+  }, [isHovering, setIsHoveringWidget]);
 
   // Set always-on-top when recording starts/stops
   useEffect(() => {
