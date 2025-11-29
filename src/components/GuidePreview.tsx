@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 
 interface GuidePreviewProps {
   content: string;
@@ -6,9 +7,13 @@ interface GuidePreviewProps {
   onClose: () => void;
 }
 
-export function GuidePreview({ content, onExport, onClose }: GuidePreviewProps) {
+export function GuidePreview({
+  content,
+  onExport,
+  onClose,
+}: GuidePreviewProps) {
   const [isExporting, setIsExporting] = useState(false);
-  const [exportPath, setExportPath] = useState('');
+  const [exportPath, setExportPath] = useState("");
   const [showExportDialog, setShowExportDialog] = useState(false);
   const [copySuccess, setCopySuccess] = useState(false);
 
@@ -19,7 +24,7 @@ export function GuidePreview({ content, onExport, onClose }: GuidePreviewProps) 
     try {
       await onExport(exportPath.trim());
       setShowExportDialog(false);
-      setExportPath('');
+      setExportPath("");
     } finally {
       setIsExporting(false);
     }
@@ -31,7 +36,7 @@ export function GuidePreview({ content, onExport, onClose }: GuidePreviewProps) 
       setCopySuccess(true);
       setTimeout(() => setCopySuccess(false), 2000);
     } catch (err) {
-      console.error('Failed to copy:', err);
+      console.error("Failed to copy:", err);
     }
   };
 
@@ -43,21 +48,18 @@ export function GuidePreview({ content, onExport, onClose }: GuidePreviewProps) 
           Generated Guide
         </h2>
         <div className="header-actions">
-          <button
-            className="btn-secondary"
-            onClick={handleCopy}
-          >
-            {copySuccess ? '✅ Copied!' : '📋 Copy'}
-          </button>
-          <button
+          <Button className="btn-secondary" onClick={handleCopy}>
+            {copySuccess ? "✅ Copied!" : "📋 Copy"}
+          </Button>
+          <Button
             className="btn-primary"
             onClick={() => setShowExportDialog(true)}
           >
             💾 Export
-          </button>
-          <button className="btn-close" onClick={onClose}>
+          </Button>
+          <Button className="btn-close" onClick={onClose}>
             ✕
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -72,20 +74,20 @@ export function GuidePreview({ content, onExport, onClose }: GuidePreviewProps) 
             disabled={isExporting}
           />
           <div className="dialog-actions">
-            <button
+            <Button
               className="btn-secondary"
               onClick={() => setShowExportDialog(false)}
               disabled={isExporting}
             >
               Cancel
-            </button>
-            <button
+            </Button>
+            <Button
               className="btn-primary"
               onClick={handleExport}
               disabled={!exportPath.trim() || isExporting}
             >
-              {isExporting ? 'Exporting...' : 'Save'}
-            </button>
+              {isExporting ? "Exporting..." : "Save"}
+            </Button>
           </div>
         </div>
       )}
@@ -98,7 +100,8 @@ export function GuidePreview({ content, onExport, onClose }: GuidePreviewProps) 
 
       <div className="preview-footer">
         <p className="hint">
-          💡 Tip: Copy the markdown and paste into any markdown editor for formatted preview
+          💡 Tip: Copy the markdown and paste into any markdown editor for
+          formatted preview
         </p>
       </div>
     </div>
