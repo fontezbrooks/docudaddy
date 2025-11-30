@@ -1,0 +1,2 @@
+models/ggml-base.en.bin filter=lfs diff=lfs merge=lfs -text
+src-tauri/models/ggml-base.en.bin filter=lfs diff=lfs merge=lfs -text

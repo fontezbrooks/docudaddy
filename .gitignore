@@ -12,7 +12,7 @@ dist/
 coverage/
 .serena/
 .venv/
-models/
+
 __pycache__/
 npm-debug.log*
 yarn-error.log*
