@@ -41,7 +41,7 @@
       "icons/icon.ico"
     ],
     "macOS": {
-      "signingIdentity": "3rd Party Mac Developer Application: Fontez Brooks (X5V27377FQ)"
+      "signingIdentity": "iPhone Distribution: Fontez Brooks (X5V27377FQ)"
     },
     "resources": ["models/*"]
   }
