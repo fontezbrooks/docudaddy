@@ -9,7 +9,7 @@ The whole app is this small window. Press record, name the guide, do the task, p
 
 ## Status
 
-Paused. There are no releases. The last code change was in December 2025, apart from a repair of the Windows and Linux builds in December 2026.
+Paused. There are no releases. The last code change was in December 2025, apart from repairs of the builds in December 2026.
 
 I checked it again on 16 December 2026, on macOS with Apple silicon and Rust 1.91: it builds from a fresh clone and starts. That check did not include a new recording.
 
@@ -32,7 +32,7 @@ bun run tauri dev
 
 Recording needs the macOS permissions for Microphone, Screen Recording and Accessibility.
 
-No environment variables are needed. To build the app without my signing certificate, use `bun run tauri build --no-sign --bundles app`.
+No environment variables are needed. To build the app, use `bun run tauri build --bundles app`. The macOS app is not signed.
 
 ## Tests
 
@@ -49,7 +49,7 @@ Tauri 2 with a Rust backend and a React 18 and TypeScript window.
 - **Speech stays on the machine.** Whisper (`base.en`, through `whisper-rs`) runs locally. Audio is mixed to mono, resampled to 16 kHz and transcribed in 3-second chunks on its own thread.
 - **Clicks come from the system, not the window.** On macOS a listen-only event tap runs on its own thread with its own run loop, so it can see clicks in other apps without blocking them. Other systems use `rdev`.
 - **Each click becomes a step.** The step takes its text from whatever was said within 5 seconds of the click. The windows overlap, so neighbouring steps can repeat a sentence.
-- **Two GitHub Actions workflows.** One builds the macOS app for Apple silicon and Intel on each push to `main`, but fails today when it signs the app. The other is a test build on Ubuntu and Windows.
+- **One GitHub Actions workflow.** It is a test build on macOS (Apple silicon and Intel), Windows and Ubuntu, for each pull request to `main` and each push to it. It does not sign the macOS app or publish anything.
 
 ## Licence
 
