@@ -27,7 +27,7 @@ log = "0.4"
 env_logger = "0.11"
 
 # Screenshot capture
-screenshots = "0.8"
+xcap = { version = "0.3.3", features = ["vendored"] }
 image = "0.25"
 
 # Audio and transcription
