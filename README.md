@@ -11,13 +11,13 @@ The whole app is this small window. Press record, name the guide, do the task, p
 
 Paused. The last code change was in December 2025, and there are no releases.
 
-I checked it again on 16 December 2026, on macOS with Apple silicon: it builds from a fresh clone and starts. That check did not include a new recording.
+I checked it again on 16 December 2026, on macOS with Apple silicon and Rust 1.91: it builds from a fresh clone and starts. That check did not include a new recording.
 
 Known gaps:
 
 - Run it with `tauri dev`. The packaged app does not find the speech model inside its own bundle, so it starts with transcription turned off.
 - The settings button does nothing yet.
-- There is code for Windows and Linux, but no record of it running there.
+- macOS only for now. There is code for Windows and Linux, but both builds failed in GitHub Actions on 16 December 2026, inside older dependencies.
 
 ## Run it
 
@@ -49,7 +49,7 @@ Tauri 2 with a Rust backend and a React 18 and TypeScript window.
 - **Speech stays on the machine.** Whisper (`base.en`, through `whisper-rs`) runs locally. Audio is mixed to mono, resampled to 16 kHz and transcribed in 3-second chunks on its own thread.
 - **Clicks come from the system, not the window.** On macOS a listen-only event tap runs on its own thread with its own run loop, so it can see clicks in other apps without blocking them. Other systems use `rdev`.
 - **Each click becomes a step.** The step takes its text from whatever was said within 5 seconds of the click. The windows overlap, so neighbouring steps can repeat a sentence.
-- **Two GitHub Actions workflows.** One is set up to build and sign the macOS app for Apple silicon and Intel on each push to `main`. The other builds on Ubuntu and Windows without publishing anything.
+- **Two GitHub Actions workflows.** One is set up to build and sign the macOS app for Apple silicon and Intel on each push to `main`. The other is a test build on Ubuntu and Windows, which fails today.
 
 ## Licence
 
