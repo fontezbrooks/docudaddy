@@ -18,6 +18,10 @@ jobs:
             args: ""
           - platform: "windows-latest"
             args: ""
+          - platform: "macos-latest" # Apple silicon
+            args: "--target aarch64-apple-darwin"
+          - platform: "macos-latest" # Intel
+            args: "--target x86_64-apple-darwin"
 
     runs-on: ${{ matrix.platform }}
     steps:
