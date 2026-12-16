@@ -49,7 +49,7 @@ Tauri 2 with a Rust backend and a React 18 and TypeScript window.
 - **Speech stays on the machine.** Whisper (`base.en`, through `whisper-rs`) runs locally. Audio is mixed to mono, resampled to 16 kHz and transcribed in 3-second chunks on its own thread.
 - **Clicks come from the system, not the window.** On macOS a listen-only event tap runs on its own thread with its own run loop, so it can see clicks in other apps without blocking them. Other systems use `rdev`.
 - **Each click becomes a step.** The step takes its text from whatever was said within 5 seconds of the click. The windows overlap, so neighbouring steps can repeat a sentence.
-- **Two GitHub Actions workflows.** One is set up to build and sign the macOS app for Apple silicon and Intel on each push to `main`. The other is a test build on Ubuntu and Windows.
+- **Two GitHub Actions workflows.** One builds the macOS app for Apple silicon and Intel on each push to `main`, but fails today when it signs the app. The other is a test build on Ubuntu and Windows.
 
 ## Licence
 
