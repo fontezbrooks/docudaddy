@@ -78,7 +78,7 @@ If a guide has no steps, no pictures or no words, check the three permissions fi
 | **Speech to text** | Writes down what you say in English, from the default microphone. |
 | **Step titles** | A step is named after the first six words said around the click, or "Action 1" when there were none. |
 | **Markdown guide** | One file with the date, the length, the steps with their times, and the full transcript. With more than three steps it also gets a table of contents. |
-| **Recording window** | Stays above other windows while it records, and counts the screenshots. |
+| **Stays on top** | While it records, the window stays above the others and counts the screenshots. |
 
 ## Limits
 
