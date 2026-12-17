@@ -385,19 +385,19 @@ pub fn input_listener_resume(app_handle: AppHandle, state: State<'_, AppState>) 
     services.input_listener.start().map_err(|e| e.to_string())
 }
 
-// Get screenshots directory path
+// Get the folder new guides are saved in
 #[tauri::command]
-pub fn get_screenshots_dir(state: State<'_, AppState>) -> Result<String, String> {
+pub fn get_guides_dir(state: State<'_, AppState>) -> Result<String, String> {
     let services = state.services.lock();
-    let path = services.screenshot.get_capture_dir();
+    let path = GuideGenerator::guide_dir(&services.screenshot.get_capture_dir());
     Ok(path.to_string_lossy().to_string())
 }
 
-// Open screenshots directory in file browser
+// Open the folder new guides are saved in, in the file browser
 #[tauri::command]
-pub fn open_screenshots_directory(state: State<'_, AppState>) -> Result<(), String> {
+pub fn open_guides_directory(state: State<'_, AppState>) -> Result<(), String> {
     let services = state.services.lock();
-    let path = services.screenshot.get_capture_dir();
+    let path = GuideGenerator::guide_dir(&services.screenshot.get_capture_dir());
 
     #[cfg(target_os = "macos")]
     {

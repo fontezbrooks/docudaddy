@@ -82,8 +82,8 @@ pub fn run() {
             commands::check_accessibility_permission,
             commands::prompt_accessibility_permission,
             // Utility commands
-            commands::get_screenshots_dir,
-            commands::open_screenshots_directory,
+            commands::get_guides_dir,
+            commands::open_guides_directory,
             // Permission commands
             commands::check_microphone_permission,
             commands::prompt_microphone_permission,

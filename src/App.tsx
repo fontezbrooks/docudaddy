@@ -59,13 +59,13 @@ function App() {
       const guide = await generateGuide();
 
       if (guide) {
-        // Auto-export to screenshots directory with markdown extension
+        // Auto-export with markdown extension
         const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
         const filename = `guide-${timestamp}.md`;
 
-        // Get screenshots directory path from backend
-        const screenshotsDir = await invoke<string>("get_screenshots_dir");
-        const exportPath = `${screenshotsDir}/${filename}`;
+        // The backend decides where guides are saved
+        const guidesDir = await invoke<string>("get_guides_dir");
+        const exportPath = `${guidesDir}/${filename}`;
 
         await exportGuide(guide, exportPath);
         console.log(`Guide auto-exported to: ${exportPath}`);
@@ -85,8 +85,8 @@ function App() {
 
   const handleOpenDirectory = async () => {
     try {
-      // Open the screenshots directory
-      await invoke("open_screenshots_directory");
+      // Open the folder the guide was saved in
+      await invoke("open_guides_directory");
     } catch (err) {
       console.error("Failed to open directory:", err);
     }

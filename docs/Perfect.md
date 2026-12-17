@@ -9,17 +9,17 @@
 
 ## Table of Contents
 
-1. [Okay, this is how documentation is...](#okay-this-is-how-documentation-is)
-2. [And that's changed forever.](#and-that-s-changed-forever)
-3. [Documentation. We got the live transcript....](#documentation-we-got-the-live-transcript)
-4. [Right here. Cool. This is a...](#right-here-cool-this-is-a)
-5. [This is what team view?](#this-is-what-team-view)
-6. [This is what team view? right...](#this-is-what-team-view-right)
-7. [Right here, fun. Oh, this is...](#right-here-fun-oh-this-is)
-8. [Yeah, let's go back to that...](#yeah-let-s-go-back-to-that)
-9. [Stop recording.](#stop-recording)
-10. [Stop recording.](#stop-recording)
-11. [[BLANK_AUDIO] [BLANK_AUDIO]](#blank-audio--blank-audio)
+1. [Okay, this is how documentation is...](#step-1-okay-this-is-how-documentation-is)
+2. [And that's changed forever.](#step-2-and-thats-changed-forever)
+3. [Documentation. We got the live transcript....](#step-3-documentation-we-got-the-live-transcript)
+4. [Right here. Cool. This is a...](#step-4-right-here-cool-this-is-a)
+5. [This is what team view?](#step-5-this-is-what-team-view)
+6. [This is what team view? right...](#step-6-this-is-what-team-view-right)
+7. [Right here, fun. Oh, this is...](#step-7-right-here-fun-oh-this-is)
+8. [Yeah, let's go back to that...](#step-8-yeah-lets-go-back-to-that)
+9. [Stop recording.](#step-9-stop-recording)
+10. [Stop recording.](#step-10-stop-recording)
+11. [[BLANK_AUDIO] [BLANK_AUDIO]](#step-11-blank_audio-blank_audio)
 
 ---
 
