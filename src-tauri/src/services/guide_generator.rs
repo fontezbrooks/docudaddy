@@ -128,6 +128,11 @@ impl GuideGenerator {
         Ok(markdown)
     }
 
+    /// Folder a new guide is saved in, given the folder of its screenshots.
+    pub fn guide_dir(screenshots_dir: &Path) -> PathBuf {
+        screenshots_dir.to_path_buf()
+    }
+
     pub fn export_guide(content: &str, filepath: &Path) -> Result<()> {
         // Create parent directories if needed
         if let Some(parent) = filepath.parent() {
