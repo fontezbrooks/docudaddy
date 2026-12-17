@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 120" width="560" height="120" role="img" aria-label="DocuDaddy">
+  <!-- The colours and the record button are from src/components/WidgetShell.css; the microphone is the app's own icon (lucide). -->
+  <defs>
+    <linearGradient id="record" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ef4444"/>
+      <stop offset="1" stop-color="#dc2626"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="558" height="118" rx="12" fill="#1e1e1e" stroke="#ffffff" stroke-opacity="0.2" stroke-width="2"/>
+  <circle cx="104" cy="60" r="32" fill="url(#record)" stroke="#ffffff" stroke-opacity="0.2" stroke-width="2"/>
+  <g transform="translate(88 44) scale(1.3333)" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 19v3"/>
+    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+    <rect x="9" y="2" width="6" height="13" rx="3"/>
+  </g>
+  <text x="156" y="79" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="56" font-weight="800" fill="#ffffff">Docu<tspan fill="#ef4444">Daddy</tspan></text>
+</svg>
