@@ -64,8 +64,7 @@ No environment variables are needed. To build the app, use `bun run tauri build 
 1. Press the red button, name the guide and press **Start Recording**.
 2. Do the task, and say what you are doing.
 3. Click the moving red bars to stop.
-4. Press the folder button that appears. The guide and a screenshot of the main display for each click land in `~/DocuDaddy/screenshots`.
-5. Move the guide one folder up, to `~/DocuDaddy`. Its picture links only work from there.
+4. Press the folder button that appears. The guide lands in `~/DocuDaddy`, and a screenshot of the main display for each click in `~/DocuDaddy/screenshots`.
 
 If a guide has no steps, no pictures or no words, check the three permissions first: the window does not tell you when one is missing.
 
@@ -84,7 +83,6 @@ If a guide has no steps, no pictures or no words, check the three permissions fi
 
 - **macOS only for now.** The Windows and Linux versions build in GitHub Actions, but running the app there is untested.
 - **The settings button does nothing yet.**
-- **Links in the guide are off.** The picture links need the move in step 5 above, and the table of contents does not jump to the steps.
 - **One display.** A click on a second display still gets a picture of the main one.
 - **Nothing is cropped or hidden.** Each picture shows the whole display, so look at them before you share a guide.
 - **Mouse clicks only.** What you type is not recorded. A click is also missed while the screenshot of the one before it is being saved.
@@ -104,7 +102,7 @@ Tauri 2 with a Rust backend and a React 18 and TypeScript window.
 cd src-tauri && cargo test
 ```
 
-Five unit tests, all passing. They cover how the guide formats times and heading links, and how a screenshot is cropped (code the window does not use yet). Recording, taking the screenshot, transcription and the interface have no automated tests.
+Nine unit tests, all passing. They cover how the guide formats times, where it is saved, that its picture and contents links lead somewhere, and how a screenshot is cropped (code the window does not use yet). Recording, taking the screenshot, transcription and the interface have no automated tests.
 
 ## Docs
 
