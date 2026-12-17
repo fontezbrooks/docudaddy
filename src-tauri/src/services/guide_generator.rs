@@ -1,6 +1,7 @@
 use crate::services::{ ClickEvent, RecordingSession, Result, TranscriptSegment };
 use chrono::Utc;
 use serde::{ Deserialize, Serialize };
+use std::collections::HashMap;
 use std::path::{ Path, PathBuf };
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -62,8 +63,8 @@ impl GuideGenerator {
         // Table of Contents (if more than 3 steps)
         if steps.len() > 3 {
             markdown.push_str("## Table of Contents\n\n");
-            for step in &steps {
-                let anchor = Self::create_anchor(&step.title);
+            let anchors = Self::step_anchors(&session_data.title, &steps);
+            for (step, anchor) in steps.iter().zip(&anchors) {
                 markdown.push_str(&format!("{}. [{}](#{})\n", step.number, step.title, anchor));
             }
             markdown.push('\n');
@@ -74,7 +75,7 @@ impl GuideGenerator {
 
         for step in &steps {
             // Step header with transcript preview (format: ### Step 1: Okay, this is how documentation is...)
-            markdown.push_str(&format!("### Step {}: {}\n\n", step.number, step.title));
+            markdown.push_str(&format!("### {}\n\n", Self::step_heading(step)));
 
             // Add blockquote with full transcript text (format: > Okay, this is how documentation is made.)
             if !step.description.is_empty() {
@@ -129,8 +130,12 @@ impl GuideGenerator {
     }
 
     /// Folder a new guide is saved in, given the folder of its screenshots.
+    /// The guide links its pictures as `./screenshots/<file>`, so it sits one level up.
     pub fn guide_dir(screenshots_dir: &Path) -> PathBuf {
-        screenshots_dir.to_path_buf()
+        screenshots_dir
+            .parent()
+            .map(Path::to_path_buf)
+            .unwrap_or_else(|| screenshots_dir.to_path_buf())
     }
 
     pub fn export_guide(content: &str, filepath: &Path) -> Result<()> {
@@ -256,17 +261,48 @@ impl GuideGenerator {
             .sum()
     }
 
-    fn create_anchor(title: &str) -> String {
-        title
+    fn step_heading(step: &GuideStep) -> String {
+        format!("Step {}: {}", step.number, step.title)
+    }
+
+    /// GitHub's anchors for the step headings. GitHub numbers a repeated anchor
+    /// ("-1", "-2") in document order, so the headings above the steps count too.
+    fn step_anchors(title: &str, steps: &[GuideStep]) -> Vec<String> {
+        let mut seen = HashMap::new();
+        for heading in [title, "Guide Information", "Table of Contents", "Steps"] {
+            Self::unique_anchor(heading, &mut seen);
+        }
+        steps
+            .iter()
+            .map(|step| Self::unique_anchor(&Self::step_heading(step), &mut seen))
+            .collect()
+    }
+
+    fn unique_anchor(heading: &str, seen: &mut HashMap<String, usize>) -> String {
+        let base = Self::create_anchor(heading);
+        let mut anchor = base.clone();
+        while seen.contains_key(&anchor) {
+            let count = seen.entry(base.clone()).or_insert(0);
+            *count += 1;
+            anchor = format!("{}-{}", base, count);
+        }
+        seen.insert(anchor.clone(), 0);
+        anchor
+    }
+
+    /// The anchor GitHub gives a heading: lower case, each space becomes "-",
+    /// and any other character that is not a letter, digit, "-" or "_" is dropped.
+    fn create_anchor(heading: &str) -> String {
+        heading
             .to_lowercase()
             .chars()
-            .map(|c| {
-                if c.is_alphanumeric() { c } else if c.is_whitespace() { '-' } else { '-' }
+            .filter_map(|c| match c {
+                ' ' => Some('-'),
+                '-' | '_' => Some(c),
+                c if c.is_alphanumeric() => Some(c),
+                _ => None,
             })
-            .collect::<String>()
-            .replace("--", "-")
-            .trim_matches('-')
-            .to_string()
+            .collect()
     }
 
     fn make_relative_path(path: &Path) -> String {
@@ -293,6 +329,132 @@ impl GuideGenerator {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::services::{ ClickButton, ClickEvent, RecordingSession, TranscriptSegment };
+    use uuid::Uuid;
+
+    // Far more than twice the 5 s transcript window, so each step hears only its own words.
+    const STEP_GAP_MS: u64 = 20_000;
+
+    /// A recording with one click per spoken line, and the screenshots given.
+    fn session_data(title: &str, spoken: &[&str], screenshots: &[PathBuf]) -> SessionData {
+        let at = |i: usize| (i as u64) * STEP_GAP_MS;
+        let mut session = RecordingSession::new(title.to_string(), None);
+        session.clicks = (0..spoken.len())
+            .map(|i| ClickEvent {
+                screenshot_path: screenshots.get(i).map(|p| p.to_string_lossy().to_string()),
+                ..ClickEvent::new(at(i), 10.0, 10.0, ClickButton::Left)
+            })
+            .collect();
+        let transcripts = spoken
+            .iter()
+            .enumerate()
+            .map(|(i, text)| TranscriptSegment::new(at(i), text.to_string(), true))
+            .collect();
+        SessionData { title: title.to_string(), description: None, session, transcripts }
+    }
+
+    fn image_links(markdown: &str) -> Vec<String> {
+        markdown
+            .lines()
+            .filter_map(|line| {
+                let rest = line.strip_prefix("![")?;
+                let start = rest.find("](")? + 2;
+                let end = start + rest[start..].find(')')?;
+                Some(rest[start..end].to_string())
+            })
+            .collect()
+    }
+
+    fn toc_anchors(markdown: &str) -> Vec<String> {
+        markdown
+            .lines()
+            .skip_while(|line| *line != "## Table of Contents")
+            .skip(1)
+            .take_while(|line| !line.starts_with("---"))
+            .filter_map(|line| {
+                let start = line.rfind("](#")? + 3;
+                Some(line[start..].strip_suffix(')')?.to_string())
+            })
+            .collect()
+    }
+
+    #[test]
+    fn saves_guides_next_to_the_screenshots_folder() {
+        let home = PathBuf::from("/Users/someone");
+        let screenshots_dir = home.join("DocuDaddy").join("screenshots");
+
+        assert_eq!(GuideGenerator::guide_dir(&screenshots_dir), home.join("DocuDaddy"));
+    }
+
+    #[test]
+    fn picture_links_resolve_from_where_the_app_saves_the_guide() {
+        // Arrange: the app's layout, in a temporary folder
+        let root = std::env::temp_dir().join(format!("docudaddy-test-{}", Uuid::new_v4()));
+        let screenshots_dir = root.join("DocuDaddy").join("screenshots");
+        std::fs::create_dir_all(&screenshots_dir).unwrap();
+        let screenshots: Vec<PathBuf> = (0..2)
+            .map(|i| {
+                let path = screenshots_dir.join(format!("screenshot_{}_20251127_112646_651.png", i));
+                std::fs::write(&path, b"png").unwrap();
+                path
+            })
+            .collect();
+        let data = session_data("Pictures", &["open the app", "press save"], &screenshots);
+
+        // Act: write the guide the way the window does, to <guides folder>/guide-<time>.md
+        let guide_path = GuideGenerator::guide_dir(&screenshots_dir).join("guide-test.md");
+        let guide = GuideGenerator::generate_guide(&data).unwrap();
+        GuideGenerator::export_guide(&guide, &guide_path).unwrap();
+        let saved = std::fs::read_to_string(&guide_path).unwrap();
+
+        // Assert: every picture link leads to a file, seen from the guide's folder
+        let links = image_links(&saved);
+        let guide_folder = guide_path.parent().unwrap();
+        let missing: Vec<&String> = links
+            .iter()
+            .filter(|link| !guide_folder.join(link).is_file())
+            .collect();
+        std::fs::remove_dir_all(&root).ok();
+        assert_eq!(links.len(), 2, "expected one picture per step in:\n{}", saved);
+        assert!(missing.is_empty(), "links with no file behind them: {:?}", missing);
+    }
+
+    #[test]
+    fn table_of_contents_links_are_the_anchors_github_gives_the_steps() {
+        let spoken = [
+            "okay, this is how documentation is made today.",
+            "open the SETTINGS window",
+            "what's new? (beta) & more",
+            "stop recording.",
+            "stop recording.",
+        ];
+        let guide = GuideGenerator::generate_guide(&session_data("Release notes", &spoken, &[])).unwrap();
+
+        // Anchors GitHub gave these headings (POST /markdown, mode "markdown", 17 December 2026)
+        assert_eq!(toc_anchors(&guide), [
+            "step-1-okay-this-is-how-documentation-is",
+            "step-2-open-the-settings-window",
+            "step-3-whats-new-beta--more",
+            "step-4-stop-recording",
+            "step-5-stop-recording",
+        ]);
+    }
+
+    #[test]
+    fn table_of_contents_skips_an_anchor_the_guide_title_already_took() {
+        let spoken = ["open the app", "press save", "close it", "done"];
+        let guide = GuideGenerator::generate_guide(
+            &session_data("Step 1: Open the app", &spoken, &[])
+        ).unwrap();
+
+        // GitHub gives the title "step-1-open-the-app", so the first step gets "-1"
+        assert_eq!(toc_anchors(&guide), [
+            "step-1-open-the-app-1",
+            "step-2-press-save",
+            "step-3-close-it",
+            "step-4-done",
+        ]);
+    }
 
     #[test]
     fn test_format_duration() {
